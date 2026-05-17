@@ -28,6 +28,11 @@ const OTP_EXPIRES_SECONDS = Number(process.env.OTP_EXPIRES_SECONDS || 300);
 const OTP_RESEND_SECONDS = Number(process.env.OTP_RESEND_SECONDS || 60);
 const SESSION_EXPIRES_SECONDS = Number(process.env.SESSION_EXPIRES_SECONDS || 86400);
 const PUBLIC_APP_URL = process.env.PUBLIC_APP_URL || `http://localhost:${PORT}`;
+const ADMIN_EMAILS = new Set(
+  ["deepanshupg4@gmail.com", ...(process.env.ADMIN_EMAILS || "").split(",")]
+    .map((email) => normalizeEmail(email))
+    .filter(Boolean)
+);
 
 const app = express();
 let infrastructureReady = null;
@@ -214,6 +219,10 @@ function normalizeEmail(email) {
   return String(email || "").trim().toLowerCase();
 }
 
+function effectiveUserRole(user) {
+  return ADMIN_EMAILS.has(normalizeEmail(user?.email)) ? "admin" : user.role;
+}
+
 function normalizeChannel(channel) {
   return channel === "whatsapp" ? "whatsapp" : "email";
 }
@@ -224,7 +233,7 @@ function publicUser(user) {
     name: user.name,
     email: user.email,
     phone: user.phone,
-    role: user.role,
+    role: effectiveUserRole(user),
     isEmailVerified: user.isEmailVerified,
     isWhatsAppVerified: user.isWhatsAppVerified,
     mfaEnabled: user.mfaEnabled
@@ -485,7 +494,7 @@ function signJwt(user, tokenId) {
     {
       sub: String(user._id),
       email: user.email,
-      role: user.role,
+      role: effectiveUserRole(user),
       tokenId
     },
     JWT_SECRET,
@@ -527,6 +536,7 @@ async function requireAuth(request, response, next) {
     const payload = jwt.verify(token, JWT_SECRET, { issuer: "secureu-zero-trust" });
     const user = await findUserById(payload.sub);
     if (!user) return response.status(401).json({ error: "Invalid session." });
+    user.role = effectiveUserRole(user);
 
     let activeSession = null;
     if (mongoose.connection.readyState === 1) {

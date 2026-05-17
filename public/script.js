@@ -318,8 +318,12 @@ function applyAuthenticatedSession(state, user, sessionRecord) {
   const authUserId = user.id || user.email;
   const alreadyHydrated = state.session?.otpVerified && state.session?.authUserId === authUserId;
   if (alreadyHydrated) {
-    state.session.lastSeenAt = sessionRecord?.lastSeenAt || nowIso();
-    return true;
+    const roleChanged = state.session.role !== (user.role || "employee");
+    const nameChanged = state.session.name !== (user.name || user.email || "SecureU User");
+    if (!roleChanged && !nameChanged) {
+      state.session.lastSeenAt = sessionRecord?.lastSeenAt || nowIso();
+      return true;
+    }
   }
 
   state.session = buildAuthenticatedSession(user, sessionRecord, state);
