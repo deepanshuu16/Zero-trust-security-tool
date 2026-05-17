@@ -1,4 +1,5 @@
 const STORAGE_KEY = "secureu-zero-trust-platform";
+const AUTH_USER_SEED_KEY = "secureu-dashboard-auth-user";
 
 const users = {
   admin: { username: "admin", password: "Admin@123", role: "admin", name: "Platform Administrator" },
@@ -85,6 +86,14 @@ function readState() {
 
 function writeState(state) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function readAuthUserSeed() {
+  try {
+    return JSON.parse(localStorage.getItem(AUTH_USER_SEED_KEY));
+  } catch {
+    return null;
+  }
 }
 
 function nowIso() {
@@ -281,6 +290,75 @@ function buildSession(user, previousSession, state) {
       reasons: risk.reasons
     }
   };
+}
+
+function buildAuthenticatedSession(apiUser, apiSession, state) {
+  const user = {
+    username: apiUser.email || apiUser.id || apiUser.name || "authenticated-user",
+    name: apiUser.name || apiUser.email || "SecureU User",
+    role: apiUser.role || "employee"
+  };
+  const session = buildSession(user, state.session, state);
+  session.authSource = "api";
+  session.authUserId = apiUser.id || apiUser.email || user.username;
+  session.otpVerified = true;
+  session.createdAt = apiSession?.createdAt || apiSession?.lastSeenAt || session.createdAt;
+  session.lastSeenAt = apiSession?.lastSeenAt || nowIso();
+  session.otpUsageCount = Math.max(1, state.session?.otpUsageCount || 1);
+  if (apiSession?.ip) session.trust.ipAddress = apiSession.ip;
+  if (apiSession?.userAgent) {
+    session.trust.browser = summarizeBrowser(apiSession.userAgent);
+    session.trust.os = summarizeOS(apiSession.userAgent);
+    session.trust.device = summarizeDevice(apiSession.userAgent);
+  }
+  return session;
+}
+
+function applyAuthenticatedSession(state, user, sessionRecord) {
+  const authUserId = user.id || user.email;
+  const alreadyHydrated = state.session?.otpVerified && state.session?.authUserId === authUserId;
+  if (alreadyHydrated) {
+    state.session.lastSeenAt = sessionRecord?.lastSeenAt || nowIso();
+    return true;
+  }
+
+  state.session = buildAuthenticatedSession(user, sessionRecord, state);
+  recordEvent(state, state.session, "otp-verified", "OTP verified and dashboard session hydrated.");
+  recordLog(state, "success", "Authenticated dashboard unlocked", `${state.session.name} signed in with OTP verification.`, "auth");
+  return true;
+}
+
+function hydrateSeededAuthenticatedSession() {
+  const seed = readAuthUserSeed();
+  if (!seed?.user) return false;
+  const state = readState();
+  const hydrated = applyAuthenticatedSession(state, seed.user, seed.session);
+  writeState(state);
+  return hydrated;
+}
+
+async function hydrateAuthenticatedSession() {
+  if (!document.getElementById("dashboard-shell")) return false;
+  try {
+    const response = await fetch("/api/auth/me", { credentials: "include" });
+    if (!response.ok) return hydrateSeededAuthenticatedSession();
+    const data = await response.json();
+    if (!data.user) return hydrateSeededAuthenticatedSession();
+
+    const state = readState();
+    applyAuthenticatedSession(state, data.user, data.session);
+    writeState(state);
+    return true;
+  } catch {
+    return hydrateSeededAuthenticatedSession();
+  }
+}
+
+async function dashboardCsrfToken() {
+  const response = await fetch("/api/csrf-token", { credentials: "include" });
+  if (!response.ok) throw new Error("CSRF token unavailable.");
+  const data = await response.json();
+  return data.csrfToken;
 }
 
 function recordEvent(state, session, type, detail) {
@@ -661,7 +739,7 @@ function renderDashboardPage(state) {
   if (!state.toolHistory.file) recommendations.push("Use the file scanner before trusting files shared through chat, email, or campus groups.");
   if (!state.challengeSolved) recommendations.push("Complete the daily challenge in Learning Hub to improve awareness and score.");
   updateList(document.getElementById("dashboard-tips"), recommendations);
-  updateList(document.getElementById("dashboard-role-list"), roleContent[session.role]);
+  updateList(document.getElementById("dashboard-role-list"), roleContent[session.role] || roleContent.employee);
 
   renderActivityFeed(state.logs);
   renderAdminFeed(state, session.role === "admin" || session.role === "analyst");
@@ -1073,14 +1151,25 @@ function initLoginFlow() {
   const logoutBtn = document.getElementById("logout-btn");
 
   if (logoutBtn) {
-    logoutBtn.addEventListener("click", () => {
+    logoutBtn.addEventListener("click", async () => {
       const state = readState();
       if (state.session) {
         recordLog(state, "info", "Session closed", `${state.session.name} signed out of the platform.`, "session");
       }
       state.session = null;
+      localStorage.removeItem(AUTH_USER_SEED_KEY);
       writeState(state);
       renderAll();
+      try {
+        const csrfToken = await dashboardCsrfToken();
+        await fetch("/api/auth/logout", {
+          method: "POST",
+          credentials: "include",
+          headers: { "CSRF-Token": csrfToken }
+        });
+      } catch {
+        // Local dashboard state is already cleared; the server cookie may have expired.
+      }
     });
   }
 }
@@ -1259,7 +1348,7 @@ function renderAll() {
 
 window.addEventListener("storage", renderAll);
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   initMouseGlow();
   initScrollReveal();
   initTypingLoop();
@@ -1272,4 +1361,5 @@ document.addEventListener("DOMContentLoaded", () => {
   initAssistantPage();
   initSettingsPage();
   renderAll();
+  if (await hydrateAuthenticatedSession()) renderAll();
 });

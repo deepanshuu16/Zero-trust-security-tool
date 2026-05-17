@@ -1,4 +1,5 @@
 const authStateKey = "secureu-auth-flow";
+const dashboardAuthSeedKey = "secureu-dashboard-auth-user";
 
 function authState() {
   try {
@@ -228,6 +229,15 @@ function initVerifyOtp() {
         saveAuthState({ resetToken: result.resetToken });
         window.location.href = result.redirectTo || "/reset-password.html";
         return;
+      }
+      if (result.user) {
+        localStorage.setItem(
+          dashboardAuthSeedKey,
+          JSON.stringify({
+            user: result.user,
+            session: { createdAt: new Date().toISOString(), lastSeenAt: new Date().toISOString() }
+          })
+        );
       }
       showMessage("success", result.message || "OTP verified.");
       window.setTimeout(() => {
