@@ -130,13 +130,38 @@ async function seedInitialUser() {
   if (!process.env.SEED_USER_EMAIL || !process.env.SEED_USER_PASSWORD) return;
   const email = normalizeEmail(process.env.SEED_USER_EMAIL);
   const existing = await findUserByEmail(email);
-  if (existing) return;
+  const seedRole = process.env.SEED_USER_ROLE || "admin";
+  if (existing) {
+    let changed = false;
+    if (existing.role !== seedRole) {
+      existing.role = seedRole;
+      changed = true;
+    }
+    if (process.env.SEED_USER_NAME && existing.name !== process.env.SEED_USER_NAME) {
+      existing.name = process.env.SEED_USER_NAME;
+      changed = true;
+    }
+    if (process.env.SEED_USER_PHONE && existing.phone !== process.env.SEED_USER_PHONE) {
+      existing.phone = process.env.SEED_USER_PHONE;
+      existing.isWhatsAppVerified = true;
+      changed = true;
+    }
+    if (!existing.isEmailVerified) {
+      existing.isEmailVerified = true;
+      changed = true;
+    }
+    if (changed) {
+      await existing.save();
+      console.log(`Updated seeded SecureU user: ${email}`);
+    }
+    return;
+  }
   await createUser({
     name: process.env.SEED_USER_NAME || "SecureU User",
     email,
     phone: process.env.SEED_USER_PHONE || "",
     passwordHash: await bcrypt.hash(process.env.SEED_USER_PASSWORD, 12),
-    role: process.env.SEED_USER_ROLE || "admin",
+    role: seedRole,
     isEmailVerified: true,
     isWhatsAppVerified: Boolean(process.env.SEED_USER_PHONE),
     mfaEnabled: true

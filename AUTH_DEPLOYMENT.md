@@ -85,3 +85,4 @@ To create one initial admin account without placing credentials in source code, 
 - `SEED_USER_ROLE`
 
 The server hashes `SEED_USER_PASSWORD` with bcrypt and creates the user only if the email does not already exist.
+If the email already exists, the server syncs that account to the configured seed role, name, phone, and verified email state on startup.
