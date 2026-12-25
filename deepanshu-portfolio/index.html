@@ -29,7 +29,7 @@
       <div class="featured-panel" aria-label="Featured edit and illustrative video timeline">
         <div class="featured-head"><span>FEATURED EDIT</span><button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false"><i></i><span>PLAY MOTION</span></button></div>
         <div class="featured-screen">
-          <video class="hero-video" muted loop playsinline preload="metadata" aria-label="Deepanshu's featured video">
+          <video class="hero-video" autoplay muted loop playsinline preload="auto" aria-label="Deepanshu's featured video">
             <source src="media/IMG_2008.MP4" type="video/mp4">
             Your browser does not support embedded video.
           </video>
@@ -67,7 +67,20 @@
   <script>
   document.getElementById('year').textContent = new Date().getFullYear();
   const featuredVideo = document.querySelector('.hero-video');
+  const playhead = document.querySelector('.playhead');
   const motionToggle = document.getElementById('motion-toggle');
+  let playheadFrame = 0;
+  const syncPlayhead = () => {
+    if (!featuredVideo || !playhead || !Number.isFinite(featuredVideo.duration) || featuredVideo.duration <= 0) return;
+    const progress = Math.max(0, Math.min(1, featuredVideo.currentTime / featuredVideo.duration));
+    playhead.style.left = `${progress * 98 + 1}%`;
+  };
+  const animatePlayhead = () => {
+    syncPlayhead();
+    if (featuredVideo && !featuredVideo.paused && !featuredVideo.ended) {
+      playheadFrame = requestAnimationFrame(animatePlayhead);
+    }
+  };
   if (featuredVideo) {
     const updateMotionToggle = () => {
       const isPlaying = !featuredVideo.paused && !featuredVideo.ended;
@@ -83,8 +96,14 @@
       }
       updateMotionToggle();
     });
-    featuredVideo.addEventListener('play', updateMotionToggle);
-    featuredVideo.addEventListener('pause', updateMotionToggle);
+    featuredVideo.addEventListener('play', () => {
+      updateMotionToggle();
+      cancelAnimationFrame(playheadFrame);
+      playheadFrame = requestAnimationFrame(animatePlayhead);
+    });
+    featuredVideo.addEventListener('pause', () => { updateMotionToggle(); syncPlayhead(); });
+    ['loadedmetadata', 'timeupdate', 'seeking', 'seeked', 'ended'].forEach(eventName => featuredVideo.addEventListener(eventName, syncPlayhead));
+    syncPlayhead();
     updateMotionToggle();
   }
 </script>
