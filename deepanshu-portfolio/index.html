@@ -43,6 +43,12 @@
         </div>
         <div class="timeline-caption"><span>ILLUSTRATIVE TIMELINE</span><span>VIDEO / AUDIO</span></div>
       </div>
+      <dialog class="watch-dialog" id="watch-dialog" aria-label="Featured edit player">
+        <div class="watch-dialog-inner">
+          <button class="watch-close" id="watch-close" type="button" aria-label="Close video">CLOSE ✕</button>
+          <video id="watch-player" controls playsinline preload="metadata" aria-label="Featured edit with sound"></video>
+        </div>
+      </dialog>
       <div class="hero-meta"><span>BASED IN INDIA · WORKING EVERYWHERE</span><span>SCROLL TO EXPLORE ↓</span></div>
     </section>
 
@@ -71,6 +77,9 @@
   const playhead = document.querySelector('.playhead');
   const motionToggle = document.getElementById('motion-toggle');
   const watchEdit = document.getElementById('watch-edit');
+  const watchDialog = document.getElementById('watch-dialog');
+  const watchPlayer = document.getElementById('watch-player');
+  const watchClose = document.getElementById('watch-close');
   let playheadFrame = 0;
   const syncPlayhead = () => {
     if (!featuredVideo || !playhead || !Number.isFinite(featuredVideo.duration) || featuredVideo.duration <= 0) return;
@@ -98,9 +107,24 @@
       }
       updateMotionToggle();
     });
+    let resumeFeaturedAfterWatch = false;
     watchEdit.addEventListener('click', async () => {
-      featuredVideo.currentTime = 0;
-      try { await featuredVideo.play(); } catch (_) { updateMotionToggle(); }
+      resumeFeaturedAfterWatch = !featuredVideo.paused;
+      featuredVideo.pause();
+      const source = featuredVideo.currentSrc || featuredVideo.querySelector('source').src;
+      watchPlayer.src = source;
+      watchPlayer.muted = false;
+      watchPlayer.currentTime = 0;
+      watchDialog.showModal();
+      try { await watchPlayer.play(); } catch (_) { }
+      updateMotionToggle();
+    });
+    watchClose.addEventListener('click', () => watchDialog.close());
+    watchDialog.addEventListener('close', () => {
+      watchPlayer.pause();
+      watchPlayer.removeAttribute('src');
+      watchPlayer.load();
+      if (resumeFeaturedAfterWatch) featuredVideo.play().catch(() => updateMotionToggle());
       updateMotionToggle();
     });
     featuredVideo.addEventListener('play', () => {
