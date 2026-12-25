@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10100f">
+  <meta name="description" content="Deepanshu — video editor and visual storyteller. Selected edits, motion and cinematic work.">
+  <title>Deepanshu — Video Editor & Visual Storyteller</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark wordmark-name" href="#top" aria-label="Deepanshu, home">Deepanshu<span>.</span></a>
+    <nav aria-label="Main navigation"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a><a href="https://www.instagram.com/deepanshuc16/" target="_blank" rel="noopener noreferrer">Instagram ↗</a></nav>
+    <a class="availability" href="#contact"><i></i> Available for projects</a>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span> VIDEO EDITOR <b>·</b> VISUAL STORYTELLER</p>
+        <h1>Making every<br>frame <em>feel.</em></h1>
+        <p class="intro">Hey, I’m Deepanshu. I shape raw footage into stories with rhythm, character, and a little bit of cinematic magic.</p>
+        <div class="hero-actions"><a class="button button-light" href="#work">Explore my work <span>↘</span></a><a class="text-link" href="#contact">Let’s talk <span>↗</span></a></div>
+      </div>
+      <div class="featured-panel" aria-label="Featured edit and illustrative video timeline">
+        <div class="featured-head"><span>FEATURED EDIT</span><span class="motion-state"><i></i> AUTO PLAY</span></div>
+        <div class="featured-screen">
+          <video class="hero-video" autoplay muted loop controls playsinline preload="auto" aria-label="Deepanshu's featured video">
+            <source src="media/IMG_2008.MP4" type="video/mp4">
+            Your browser does not support embedded video.
+          </video>
+          <span class="screen-label">DEEPANSHU · SELECTED WORK</span>
+        </div>
+        <div class="timeline" aria-label="Illustrative video and audio editing timeline">
+          <div class="timeline-track video-track"><i></i><i></i><i></i><i></i></div>
+          <div class="timeline-track audio-track"><i></i><i></i><i></i></div>
+          <span class="playhead"></span>
+        </div>
+        <div class="timeline-caption"><span>ILLUSTRATIVE TIMELINE</span><span>VIDEO / AUDIO</span></div>
+      </div>
+      <div class="hero-meta"><span>BASED IN INDIA · WORKING EVERYWHERE</span><span>SCROLL TO EXPLORE ↓</span></div>
+    </section>
+
+    <section class="work-section" id="work">
+      <div class="wrap">
+        <div class="section-heading"><div><p class="eyebrow">A FEW THINGS I’VE MADE</p><h2>Selected <em>work.</em></h2></div><p class="section-note">Different stories, same attention<br>to the details that make them land.</p></div>
+        <div class="work-grid">
+          <article class="project"><div class="project-media"><video controls playsinline preload="metadata" aria-label="Afterglow video edit"><source src="media/whatsapp-video.mp4" type="video/mp4"></video></div><div class="project-info"><h3>Afterglow</h3><p>Video edit · MP4</p><span>EDIT 01</span></div></article>
+          <article class="project"><div class="project-media"><video controls playsinline preload="metadata" aria-label="In Between video edit"><source src="media/img-1718.mov" type="video/quicktime"></video></div><div class="project-info"><h3>In Between</h3><p>Video edit · MOV</p><span>EDIT 02</span></div></article>
+          <article class="project"><div class="project-media"><video controls playsinline preload="metadata" aria-label="Elsewhere video edit"><source src="media/img-5597.mov" type="video/quicktime"></video></div><div class="project-info"><h3>Elsewhere</h3><p>Video edit · MOV</p><span>EDIT 03</span></div></article>
+          <article class="project"><div class="project-media"><video controls playsinline preload="metadata" aria-label="Still Moving video edit"><source src="media/img-1688.mp4" type="video/mp4"></video></div><div class="project-info"><h3>Still Moving</h3><p>Video edit · MP4</p><span>EDIT 04</span></div></article>
+        </div>
+        <p class="edit-note">More edits coming soon.</p>
+      </div>
+    </section>
+
+    <section class="about-section" id="about"><div class="wrap about-layout"><div><p class="eyebrow">A LITTLE ABOUT ME</p><h2>Good stories<br>stay with <em>you.</em></h2></div><div class="about-copy"><p class="about-lead">I’m Deepanshu, an editor who cares about what a cut makes you feel.</p><p>From the first rough assembly to the final color pass, I bring intention to every choice. I love finding the heartbeat of a scene and building the edit around it.</p><div class="tools"><span>IN MY TOOLKIT</span><b>Premiere Pro</b><b>After Effects</b><b>DaVinci Resolve</b><b>CapCut</b></div></div></div></section>
+
+    <section class="contact-section" id="contact"><div class="wrap contact-inner"><p class="eyebrow">GOT A STORY TO TELL?</p><h2>Let’s make<br>something <em>matter.</em></h2><a class="button button-light" href="mailto:deepanshupg4@gmail.com">Email me <span>↗</span></a><p class="contact-hint">For client queries: <a href="mailto:deepanshupg4@gmail.com">deepanshupg4@gmail.com</a> <span>·</span> <a href="https://www.instagram.com/deepanshuc16/" target="_blank" rel="noopener noreferrer">@deepanshuc16 on Instagram ↗</a></p></div></section>
+  </main>
+  <footer class="footer wrap"><a class="wordmark wordmark-name" href="#top">Deepanshu<span>.</span></a><span>© <span id="year"></span> Deepanshu · Made with intention.</span><a href="#top">BACK TO TOP ↑</a></footer>
+  <script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+  const featuredVideo = document.querySelector('.hero-video');
+  const playhead = document.querySelector('.playhead');
+  let playheadFrame = 0;
+  const syncPlayhead = () => {
+    if (!featuredVideo || !playhead || !Number.isFinite(featuredVideo.duration) || featuredVideo.duration <= 0) return;
+    const progress = Math.max(0, Math.min(1, featuredVideo.currentTime / featuredVideo.duration));
+    playhead.style.left = `${progress * 98 + 1}%`;
+  };
+  const animatePlayhead = () => {
+    syncPlayhead();
+    if (featuredVideo && !featuredVideo.paused && !featuredVideo.ended) {
+      playheadFrame = requestAnimationFrame(animatePlayhead);
+    }
+  };
+  if (featuredVideo) {
+    featuredVideo.addEventListener('play', () => {
+      cancelAnimationFrame(playheadFrame);
+      playheadFrame = requestAnimationFrame(animatePlayhead);
+    });
+    featuredVideo.addEventListener('pause', syncPlayhead);
+    ['loadedmetadata', 'timeupdate', 'seeking', 'seeked', 'ended'].forEach(eventName => featuredVideo.addEventListener(eventName, syncPlayhead));
+    syncPlayhead();
+  }
+</script>
+</body>
+</html>
