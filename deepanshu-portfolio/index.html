@@ -34,6 +34,7 @@
             Your browser does not support embedded video.
           </video>
           <span class="screen-label">FEATURED EDIT · 001</span>
+          <button class="watch-edit" id="watch-edit" type="button"><span aria-hidden="true">▶</span> Watch Edit</button>
         </div>
         <div class="timeline" aria-label="Illustrative video and audio editing timeline">
           <div class="timeline-track video-track"><i></i><i></i><i></i><i></i></div>
@@ -69,6 +70,7 @@
   const featuredVideo = document.querySelector('.hero-video');
   const playhead = document.querySelector('.playhead');
   const motionToggle = document.getElementById('motion-toggle');
+  const watchEdit = document.getElementById('watch-edit');
   let playheadFrame = 0;
   const syncPlayhead = () => {
     if (!featuredVideo || !playhead || !Number.isFinite(featuredVideo.duration) || featuredVideo.duration <= 0) return;
@@ -94,6 +96,11 @@
       } else {
         featuredVideo.pause();
       }
+      updateMotionToggle();
+    });
+    watchEdit.addEventListener('click', async () => {
+      featuredVideo.currentTime = 0;
+      try { await featuredVideo.play(); } catch (_) { updateMotionToggle(); }
       updateMotionToggle();
     });
     featuredVideo.addEventListener('play', () => {
