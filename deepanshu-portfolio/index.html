@@ -81,16 +81,23 @@
   const watchPlayer = document.getElementById('watch-player');
   const watchClose = document.getElementById('watch-close');
   let playheadFrame = 0;
+  const timelineVideo = () => watchDialog.open && watchPlayer.currentSrc ? watchPlayer : featuredVideo;
   const syncPlayhead = () => {
-    if (!featuredVideo || !playhead || !Number.isFinite(featuredVideo.duration) || featuredVideo.duration <= 0) return;
-    const progress = Math.max(0, Math.min(1, featuredVideo.currentTime / featuredVideo.duration));
+    const video = timelineVideo();
+    if (!video || !playhead || !Number.isFinite(video.duration) || video.duration <= 0) return;
+    const progress = Math.max(0, Math.min(1, video.currentTime / video.duration));
     playhead.style.left = `${progress * 98 + 1}%`;
   };
   const animatePlayhead = () => {
     syncPlayhead();
-    if (featuredVideo && !featuredVideo.paused && !featuredVideo.ended) {
+    const video = timelineVideo();
+    if (video && !video.paused && !video.ended) {
       playheadFrame = requestAnimationFrame(animatePlayhead);
     }
+  };
+  const startPlayheadAnimation = () => {
+    cancelAnimationFrame(playheadFrame);
+    playheadFrame = requestAnimationFrame(animatePlayhead);
   };
   if (featuredVideo) {
     const updateMotionToggle = () => {
@@ -129,11 +136,13 @@
     });
     featuredVideo.addEventListener('play', () => {
       updateMotionToggle();
-      cancelAnimationFrame(playheadFrame);
-      playheadFrame = requestAnimationFrame(animatePlayhead);
+      startPlayheadAnimation();
     });
     featuredVideo.addEventListener('pause', () => { updateMotionToggle(); syncPlayhead(); });
     ['loadedmetadata', 'timeupdate', 'seeking', 'seeked', 'ended'].forEach(eventName => featuredVideo.addEventListener(eventName, syncPlayhead));
+    watchPlayer.addEventListener('play', startPlayheadAnimation);
+    watchPlayer.addEventListener('pause', syncPlayhead);
+    ['loadedmetadata', 'timeupdate', 'seeking', 'seeked', 'ended'].forEach(eventName => watchPlayer.addEventListener(eventName, syncPlayhead));
     syncPlayhead();
     updateMotionToggle();
   }
