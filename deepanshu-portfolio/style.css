@@ -19,3 +19,4 @@
 @media(max-width:480px){.work-grid{grid-template-columns:1fr}.project-info{padding:12px 14px 14px}}
 .work-section .wrap{width:min(1440px,calc(100% - 72px))}.project-info{min-height:118px}
 @media(max-width:760px){.work-section .wrap{width:calc(100% - 40px)}}
+.project-phone-button{position:absolute;z-index:3;top:10px;right:10px;width:36px;height:36px;display:grid;place-items:center;border:1px solid #ffffff70;border-radius:50%;background:#10100fbf;color:#f0ede7;cursor:pointer;transition:background .18s,border-color .18s,color .18s}.project-phone-button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.project-phone-button:hover{background:#e8a35f;border-color:#e8a35f;color:#171411}.project-phone-button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
